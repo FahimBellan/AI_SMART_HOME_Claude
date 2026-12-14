@@ -1,0 +1,86 @@
+/**
+ * @file domi_errors.c
+ * @brief Error severity table and (host only) names.
+ */
+#include "domi_errors.h"
+
+domi_severity_t domi_error_severity(uint8_t code)
+{
+    switch (code) {
+    case DOMI_ERR_NONE:
+        return DOMI_SEV_INFO;
+    case DOMI_ERR_TEMPERATURE_THRESHOLD:
+        return DOMI_SEV_CRITICAL;
+    case DOMI_ERR_COMM_TIMEOUT:
+    case DOMI_ERR_PAIRING_FAILED:
+    case DOMI_ERR_MAIN_UNIT_NOT_RESPONDING:
+    case DOMI_ERR_FLASH_WRITE_FAILURE:
+    case DOMI_ERR_FLASH_READ_FAILURE:
+    case DOMI_ERR_HEARTBEAT_LOST:
+    case DOMI_ERR_FIRMWARE_UPDATE_FAILED:
+    case DOMI_ERR_MEMORY_ALLOCATION_FAILURE:
+    case DOMI_ERR_WATCHDOG_RESET:
+    case DOMI_ERR_NVM_CORRUPTED:
+    case DOMI_ERR_HUB_DEVICE_OFFLINE:
+    case DOMI_ERR_HUB_STORAGE:
+    case DOMI_ERR_HUB_FW_UPDATE:
+    case DOMI_ERR_HUB_INTERNAL:
+        return DOMI_SEV_HIGH;
+    case DOMI_ERR_INVALID_COMMAND_ID:
+    case DOMI_ERR_INVALID_PARAM:
+    case DOMI_ERR_OPERATIONAL_MODE_INVALID:
+        return DOMI_SEV_LOW;
+    default:
+        return DOMI_SEV_MEDIUM;
+    }
+}
+
+#if defined(DOMI_WITH_STRINGS)
+const char *domi_error_name(uint8_t code)
+{
+    switch (code) {
+    case DOMI_ERR_NONE: return "NONE";
+    case DOMI_ERR_COMM_TIMEOUT: return "ERROR_COMM_TIMEOUT";
+    case DOMI_ERR_COMM_CRC_MISMATCH: return "ERROR_COMM_CRC_MISMATCH";
+    case DOMI_ERR_COMM_INVALID_FORMAT: return "ERROR_COMM_INVALID_FORMAT";
+    case DOMI_ERR_PAIRING_FAILED: return "ERROR_PAIRING_FAILED";
+    case DOMI_ERR_MAIN_UNIT_NOT_RESPONDING: return "ERROR_MAIN_UNIT_NOT_RESPONDING";
+    case DOMI_ERR_FLASH_WRITE_FAILURE: return "ERROR_FLASH_WRITE_FAILURE";
+    case DOMI_ERR_FLASH_READ_FAILURE: return "ERROR_FLASH_READ_FAILURE";
+    case DOMI_ERR_GPIO_FAILURE: return "ERROR_GPIO_FAILURE";
+    case DOMI_ERR_POWER_PORT_UNAVAILABLE: return "ERROR_POWER_PORT_UNAVAILABLE";
+    case DOMI_ERR_INVALID_COMMAND_ID: return "ERROR_INVALID_COMMAND_ID";
+    case DOMI_ERR_INVALID_PARAM: return "ERROR_INVALID_PARAM";
+    case DOMI_ERR_HEARTBEAT_LOST: return "ERROR_HEARTBEAT_LOST";
+    case DOMI_ERR_RELAY_FAILURE: return "ERROR_RELAY_FAILURE";
+    case DOMI_ERR_TEMPERATURE_THRESHOLD: return "ERROR_TEMPERATURE_THRESHOLD_EXCEEDED";
+    case DOMI_ERR_FIRMWARE_UPDATE_FAILED: return "ERROR_FIRMWARE_UPDATE_FAILED";
+    case DOMI_ERR_OPERATIONAL_MODE_INVALID: return "ERROR_OPERATIONAL_MODE_INVALID";
+    case DOMI_ERR_TAG_MISMATCH: return "ERROR_TAG_MISMATCH";
+    case DOMI_ERR_BUFFER_OVERFLOW: return "ERROR_BUFFER_OVERFLOW";
+    case DOMI_ERR_MEMORY_ALLOCATION_FAILURE: return "ERROR_MEMORY_ALLOCATION_FAILURE";
+    case DOMI_ERR_WATCHDOG_RESET: return "ERROR_WATCHDOG_RESET";
+    case DOMI_ERR_BROWNOUT_RESET: return "ERROR_BROWNOUT_RESET";
+    case DOMI_ERR_NVM_CORRUPTED: return "ERROR_NVM_CORRUPTED";
+    case DOMI_ERR_SENSOR_FAILURE: return "ERROR_SENSOR_FAILURE";
+    case DOMI_ERR_FORWARD_FAILED: return "ERROR_FORWARD_FAILED";
+    case DOMI_ERR_INTERLOCK_BLOCKED: return "ERROR_INTERLOCK_BLOCKED";
+    case DOMI_ERR_WIFI_LOST: return "ERROR_WIFI_LOST";
+    case DOMI_ERR_HUB_DEVICE_OFFLINE: return "HUB_DEVICE_OFFLINE";
+    case DOMI_ERR_HUB_COMMAND_FAILED: return "HUB_COMMAND_FAILED";
+    case DOMI_ERR_HUB_BUS_ERROR: return "HUB_BUS_ERROR";
+    case DOMI_ERR_HUB_LEGACY_NO_REPLY: return "HUB_LEGACY_NO_REPLY";
+    case DOMI_ERR_HUB_STORAGE: return "HUB_STORAGE";
+    case DOMI_ERR_HUB_FW_UPDATE: return "HUB_FW_UPDATE";
+    case DOMI_ERR_HUB_AUTOMATION: return "HUB_AUTOMATION";
+    case DOMI_ERR_HUB_INTERNAL: return "HUB_INTERNAL";
+    default: return "ERROR_UNKNOWN";
+    }
+}
+
+const char *domi_severity_name(domi_severity_t s)
+{
+    static const char *const names[] = {"info", "low", "medium", "high", "critical"};
+    return ((unsigned)s < 5u) ? names[s] : "unknown";
+}
+#endif
