@@ -44,7 +44,6 @@ typedef enum {
     DOMI_DEV_RELAY        = 0x02, /**< Product B: Domi Relay - relay actuator  */
     DOMI_DEV_HUB          = 0x03, /**< Product C: Domi Hub  - main unit        */
     DOMI_DEV_SENSE        = 0x04, /**< Product D: Domi Sense - sensor node     */
-    DOMI_DEV_LEGACY_MEGA  = 0x10, /**< Hub-side view of a legacy Arduino Mega  */
     DOMI_DEV_HUB_LOCAL_IO = 0x11  /**< Hub-side view of the hub's own GPIOs    */
 } domi_device_type_t;
 

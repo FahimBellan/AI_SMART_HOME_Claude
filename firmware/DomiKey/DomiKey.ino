@@ -7,9 +7,9 @@
  *
  * Boards:
  *   - Arduino Nano (ATmega328P): default 6 buttons D2..D7 (to GND, internal
- *     pull-up) + 5 LEDs D8..D12. Legacy wiring (-DDOMI_KEY_LEGACY=1): 11
+ *     pull-up) + 5 LEDs D8..D12. Existing-home wiring (-DDOMI_KEY_PULLDOWN_11=1): 11
  *     buttons on D2..D12 with external pull-downs (active HIGH), no LEDs,
- *     exactly like the existing Nanos.
+ *     exactly like the Nanos already installed in the house.
  *   - ESP32 / Raspberry Pi Pico (W): 8 buttons + 8 LEDs, UART or Wi-Fi uplink.
  * See docs/03_Firmware.md.
  */
@@ -35,12 +35,12 @@
 #endif
 
 #if defined(ARDUINO_AVR_NANO) || defined(ARDUINO_AVR_UNO)
-#if defined(DOMI_KEY_LEGACY) && DOMI_KEY_LEGACY
+#if defined(DOMI_KEY_PULLDOWN_11) && DOMI_KEY_PULLDOWN_11
 static const DomiPin kInputs[] = {{2, true}, {3, true}, {4, true}, {5, true}, {6, true}, {7, true},
                                   {8, true}, {9, true}, {10, true}, {11, true}, {12, true}};
 static const DomiPin kLeds[] = {{13, true}};
 #define NUM_LEDS 0
-#define PN "DK-NANO-11L"
+#define PN "DK-NANO-11"
 #else
 static const DomiPin kInputs[] = {{2, false}, {3, false}, {4, false}, {5, false}, {6, false}, {7, false}};
 static const DomiPin kLeds[] = {{8, true}, {9, true}, {10, true}, {11, true}, {12, true}};

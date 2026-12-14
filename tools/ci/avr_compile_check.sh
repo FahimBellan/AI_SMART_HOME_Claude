@@ -45,6 +45,6 @@ build() { # name sketch mcu variant board_define extra_defines flash_max ram_max
 
 build relay-mega   DomiRelay atmega2560 mega     ARDUINO_AVR_MEGA2560 ""                  253952 8192
 build key-nano     DomiKey   atmega328p eightanaloginputs ARDUINO_AVR_NANO ""             30720  2048
-build key-nano-leg DomiKey   atmega328p eightanaloginputs ARDUINO_AVR_NANO "-DDOMI_KEY_LEGACY=1" 30720 2048
+build key-nano-11  DomiKey   atmega328p eightanaloginputs ARDUINO_AVR_NANO "-DDOMI_KEY_PULLDOWN_11=1" 30720 2048
 build sense-nano   DomiSense atmega328p eightanaloginputs ARDUINO_AVR_NANO "-DDOMI_SENSE_DHT22=1" 30720 2048
 echo "AVR compile check OK"

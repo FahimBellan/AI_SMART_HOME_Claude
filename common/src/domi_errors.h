@@ -48,7 +48,6 @@ typedef enum {
     DOMI_ERR_HUB_DEVICE_OFFLINE          = 0x80,
     DOMI_ERR_HUB_COMMAND_FAILED          = 0x81,
     DOMI_ERR_HUB_BUS_ERROR               = 0x82,
-    DOMI_ERR_HUB_LEGACY_NO_REPLY         = 0x83,
     DOMI_ERR_HUB_STORAGE                 = 0x84,
     DOMI_ERR_HUB_FW_UPDATE               = 0x85,
     DOMI_ERR_HUB_AUTOMATION              = 0x86,

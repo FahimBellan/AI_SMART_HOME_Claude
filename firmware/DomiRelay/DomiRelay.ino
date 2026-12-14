@@ -12,7 +12,11 @@
  *   DOMI_RELAY_ACTIVE_HIGH=1  relay module switches on HIGH (default: LOW, like the existing panel)
  *   DOMI_USE_WIFI=1 DOMI_WIFI_SSID="..." DOMI_WIFI_PASS="..."
  *   DOMI_RS485_DE=<pin>       drive an RS-485 transceiver on the uplink
- *   DOMI_BAUD=<baud>          wired baud rate (default 115200)
+ *   DOMI_BAUD=<baud>          wired baud rate (default 115200; use 38400 or 9600 on long cables)
+ *   DOMI_UPLINK_PORT=<0..3>   Mega only: which SerialN goes towards the hub (default 0).
+ *                             Example in the existing house: first-floor Mega uplink Serial
+ *                             (to the Pi), second-floor Mega uplink = the port wired to the
+ *                             first-floor Mega; the Nanos hang on the remaining ports.
  * See docs/03_Firmware.md.
  */
 #include <DomiPlatform.h>
@@ -25,6 +29,9 @@
 #endif
 #ifndef DOMI_BAUD
 #define DOMI_BAUD 115200
+#endif
+#ifndef DOMI_UPLINK_PORT
+#define DOMI_UPLINK_PORT 0
 #endif
 #ifndef DOMI_RS485_DE
 #define DOMI_RS485_DE -1
@@ -94,10 +101,16 @@ void setup()
     Serial1.begin(DOMI_BAUD);
     Serial2.begin(DOMI_BAUD);
     Serial3.begin(DOMI_BAUD);
-    cfg.links[0] = {&Serial, DOMI_RS485_DE};
-    cfg.links[1] = {&Serial1, -1};
-    cfg.links[2] = {&Serial2, -1};
-    cfg.links[3] = {&Serial3, -1};
+    /* Link 0 must be the uplink: swap the configured uplink port into slot 0. */
+    Stream *ports[4] = {&Serial, &Serial1, &Serial2, &Serial3};
+    const uint8_t up = DOMI_UPLINK_PORT & 3;
+    Stream *tmp = ports[0];
+    ports[0] = ports[up];
+    ports[up] = tmp;
+    cfg.links[0] = {ports[0], DOMI_RS485_DE};
+    cfg.links[1] = {ports[1], -1};
+    cfg.links[2] = {ports[2], -1};
+    cfg.links[3] = {ports[3], -1};
 #elif defined(ARDUINO_ARCH_ESP32)
     Serial.begin(DOMI_BAUD);
     Serial2.begin(DOMI_BAUD);

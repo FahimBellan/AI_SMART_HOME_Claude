@@ -69,7 +69,6 @@ const char *domi_error_name(uint8_t code)
     case DOMI_ERR_HUB_DEVICE_OFFLINE: return "HUB_DEVICE_OFFLINE";
     case DOMI_ERR_HUB_COMMAND_FAILED: return "HUB_COMMAND_FAILED";
     case DOMI_ERR_HUB_BUS_ERROR: return "HUB_BUS_ERROR";
-    case DOMI_ERR_HUB_LEGACY_NO_REPLY: return "HUB_LEGACY_NO_REPLY";
     case DOMI_ERR_HUB_STORAGE: return "HUB_STORAGE";
     case DOMI_ERR_HUB_FW_UPDATE: return "HUB_FW_UPDATE";
     case DOMI_ERR_HUB_AUTOMATION: return "HUB_AUTOMATION";
