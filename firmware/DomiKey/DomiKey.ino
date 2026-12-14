@@ -80,7 +80,7 @@ void setup()
     cfg.desc = &kDesc;
     cfg.inputs = kInputs;
     cfg.leds = kLeds;
-    cfg.status_led = LED_BUILTIN;
+    cfg.status_led = DOMI_STATUS_LED;
     cfg.factory_reset_pin = FACTORY_PIN;
     cfg.use_wifi = DOMI_USE_WIFI;
     cfg.wifi_ssid = DOMI_WIFI_SSID;

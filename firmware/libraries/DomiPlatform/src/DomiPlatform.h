@@ -29,6 +29,13 @@
 #define DOMI_HAS_OTA 0
 #endif
 
+/** On-board LED used as status LED; -1 on boards without one (e.g. generic ESP32). */
+#ifdef LED_BUILTIN
+#define DOMI_STATUS_LED LED_BUILTIN
+#else
+#define DOMI_STATUS_LED -1
+#endif
+
 /** One digital pin and its active level (relay boards are often active LOW). */
 struct DomiPin {
     uint8_t pin;
@@ -82,6 +89,7 @@ public:
     uint8_t fwFinish(uint32_t crc);
     void fwAbort();
     uint32_t fwCrc_ = 0;
+    uint32_t discardRebootAt_ = 0;
 
 private:
     void checkFactoryReset();

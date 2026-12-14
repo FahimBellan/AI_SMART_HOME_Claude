@@ -56,9 +56,9 @@ BOARDS = {
     "mega":   ("arduino:avr:mega:cpu=atmega2560", False, "arduino:avr", None),
     "esp32":  ("esp32:esp32:esp32", True, "esp32:esp32",
                "https://espressif.github.io/arduino-esp32/package_esp32_index.json"),
-    "pico":   ("rp2040:rp2040:rpipico", True, "rp2040:rp2040",
+    "pico":   ("rp2040:rp2040:rpipico:flash=2097152_1048576", True, "rp2040:rp2040",
                "https://github.com/earlephilhower/arduino-pico/releases/download/global/package_rp2040_index.json"),
-    "pico_w": ("rp2040:rp2040:rpipicow", True, "rp2040:rp2040",
+    "pico_w": ("rp2040:rp2040:rpipicow:flash=2097152_1048576", True, "rp2040:rp2040",
                "https://github.com/earlephilhower/arduino-pico/releases/download/global/package_rp2040_index.json"),
 }
 

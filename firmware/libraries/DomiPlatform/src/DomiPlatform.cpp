@@ -13,6 +13,7 @@
 #include <esp_task_wdt.h>
 #include <Update.h>
 #elif defined(ARDUINO_ARCH_RP2040)
+#include <LittleFS.h>
 #include <Updater.h>
 #endif
 
@@ -243,6 +244,9 @@ void DomiPlatform::loop()
 #endif
     domi_node_poll(&node_);
     statusLed();
+    /* RP2040: the Updater has no abort(); a discarded image is dropped by a
+     * restart (the old firmware keeps running, nothing was committed). */
+    if (discardRebootAt_ && (int32_t)(millis() - discardRebootAt_) >= 0) reboot();
 }
 
 void DomiPlatform::statusLed()
@@ -366,6 +370,11 @@ uint8_t DomiPlatform::fwBegin(uint32_t size, uint32_t version)
     (void)version;
 #if DOMI_HAS_OTA
     fwCrc_ = DOMI_CRC32_INIT;
+#if defined(ARDUINO_ARCH_RP2040)
+    /* arduino-pico stages the image in LittleFS: build with a filesystem
+     * (tools/domi.py selects flash=2MB with 1MB FS for pico/pico_w). */
+    if (!LittleFS.begin()) return DOMI_ST_FLASH_ERROR;
+#endif
     if (!Update.begin(size)) return DOMI_ST_FLASH_ERROR;
     return DOMI_ST_OK;
 #else
@@ -391,7 +400,7 @@ uint8_t DomiPlatform::fwFinish(uint32_t crc)
 {
 #if DOMI_HAS_OTA
     if (domi_crc32_final(fwCrc_) != crc) {
-        Update.abort();
+        fwAbort();
         return DOMI_ST_CRC_ERROR;
     }
     return Update.end(true) ? DOMI_ST_OK : DOMI_ST_FLASH_ERROR;
@@ -403,8 +412,11 @@ uint8_t DomiPlatform::fwFinish(uint32_t crc)
 
 void DomiPlatform::fwAbort()
 {
-#if DOMI_HAS_OTA
+#if defined(ARDUINO_ARCH_ESP32)
     Update.abort();
+#elif defined(ARDUINO_ARCH_RP2040)
+    discardRebootAt_ = millis() + 500ul; /* let the RESULT frame go out first */
+    if (discardRebootAt_ == 0) discardRebootAt_ = 1;
 #endif
 }
 
