@@ -36,9 +36,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install arduino-cli
-        run: |
-          curl -fsSL https://raw.githubusercontent.com/arduino/arduino-cli/master/install.sh | BINDIR=$HOME/.local/bin sh
-          echo "$HOME/.local/bin" >> $GITHUB_PATH
+        uses: arduino/setup-arduino-cli@v2
       - name: Install core
         run: |
           case "${{ matrix.board }}" in
