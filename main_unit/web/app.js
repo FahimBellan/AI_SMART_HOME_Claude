@@ -196,7 +196,7 @@ function describeTrigger(t) {
     case 'sensor': return `when ${devName(t.device)} sensor ${t.sensor + 1} ${t.op} ${t.value}`;
     case 'time': return `at ${t.at}` + (t.days ? ' on ' + t.days.map((d) => 'SMTWTFS'[d]).join('') : ' every day');
     case 'input': return `when ${inName(t.device, t.input ?? 0)} on ${devName(t.device)} is ${t.event || 'click'}ed`;
-    case 'output': return `when ${outName(t.device, t.port)} turns ${t.state === false ? 'off' : 'on'}`;
+    case 'output': return `when ${outName(t.device, t.port)} turns ${t.state === 'off' ? 'off' : 'on'}`;
     case 'device_offline': return `when ${devName(t.device)} goes offline`;
     default: return JSON.stringify(t);
   }
@@ -286,7 +286,7 @@ function editBinding(b) {
   dialog(b.id ? 'Edit binding' : 'New binding', `
     <div class="field-row"><label class="field"><span>Button device</span><select name="sd" id="b-sd" required>${deviceOptions(srcs, b.source.device)}</select></label>
     <label class="field"><span>Button</span><select name="si" id="b-si"></select></label>
-    <label class="field"><span>Event</span><select name="ev">${options([['click', 'click'], ['long_press', 'long press'], ['double', 'double click'], ['press', 'press'], ['release', 'release']], b.source.event)}</select></label></div>
+    <label class="field"><span>Event</span><select name="ev">${options([['click', 'click'], ['long_press', 'long press'], ['press', 'press'], ['release', 'release']], b.source.event)}</select></label></div>
     <div class="field-row"><label class="field"><span>Relay device</span><select name="td" id="b-td" required>${deviceOptions(dsts, b.target.device)}</select></label>
     <label class="field"><span>Output</span><select name="tp" id="b-tp"></select></label>
     <label class="field"><span>Action</span><select name="action">${options([['toggle', 'toggle'], ['on', 'on'], ['off', 'off'], ['pulse', 'pulse']], b.action)}</select></label></div>

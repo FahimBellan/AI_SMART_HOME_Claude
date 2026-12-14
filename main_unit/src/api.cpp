@@ -4,6 +4,7 @@
  *        loop (EventLoop::call) so there are no data races with the bus.
  */
 #include "api.hpp"
+#include "domi_errors.h"
 
 #include <future>
 
@@ -102,6 +103,8 @@ void ApiServer::routes()
     s.set_pre_routing_handler([this](const Request &req, Response &res) {
         res.set_header("X-Content-Type-Options", "nosniff");
         res.set_header("Cache-Control", "no-store");
+        res.set_header("X-Frame-Options", "DENY");
+        res.set_header("Referrer-Policy", "no-referrer");
         if (req.path.rfind("/api/", 0) != 0 || req.path == "/api/v1/health" || !hub_.config().require_auth) {
             return httplib::Server::HandlerResponse::Unhandled;
         }
@@ -115,7 +118,7 @@ void ApiServer::routes()
         return httplib::Server::HandlerResponse::Handled;
     });
 
-    s.set_exception_handler([](const Request &req, Response &res, std::exception_ptr ep) {
+    s.set_exception_handler([this](const Request &req, Response &res, std::exception_ptr ep) {
         try {
             std::rethrow_exception(ep);
         } catch (const std::invalid_argument &e) {
@@ -124,6 +127,9 @@ void ApiServer::routes()
             sendError(res, 400, std::string("bad request: ") + e.what());
         } catch (const std::exception &e) {
             LOGE("api", "%s %s failed: %s", req.method.c_str(), req.path.c_str(), e.what());
+            const std::string msg = req.method + " " + req.path + ": " + e.what();
+            Hub *hub = &hub_;
+            hub_.loop().post([hub, msg] { hub->faults().add(0, DOMI_ERR_HUB_INTERNAL, msg); });
             sendError(res, 500, e.what());
         }
     });

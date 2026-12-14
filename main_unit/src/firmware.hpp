@@ -20,7 +20,9 @@
  */
 #pragma once
 
+#include <atomic>
 #include <cstdint>
+#include <thread>
 #include <map>
 #include <string>
 #include <vector>
@@ -48,6 +50,9 @@ FirmwareImage parseFirmwareHeader(const std::vector<uint8_t> &buf);
 class FirmwareManager {
 public:
     FirmwareManager(Hub &hub, std::string dir, std::string update_url);
+    ~FirmwareManager();
+    FirmwareManager(const FirmwareManager &) = delete;
+    FirmwareManager &operator=(const FirmwareManager &) = delete;
 
     void start();
     nlohmann::json imagesJson() const;
@@ -88,6 +93,8 @@ private:
     std::vector<FirmwareImage> images_;
     std::map<uint16_t, Job> jobs_;
     std::string last_check_;
+    std::thread check_thread_;            /**< online check (joined on destruction) */
+    std::atomic<bool> checking_{false};
 };
 
 } // namespace domi

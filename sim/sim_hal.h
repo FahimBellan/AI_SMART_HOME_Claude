@@ -6,7 +6,7 @@
  * Link 0 (uplink) is either a TCP connection to the Domi Hub (same path a
  * Wi-Fi ESP32 uses) or a serial device / pseudo terminal. NVM is a file, so
  * pairing survives a simulator restart exactly like EEPROM on a real board.
- * See docs/10_Simulator.md.
+ * See docs/12_Simulator.md.
  */
 #ifndef DOMI_SIM_HAL_H
 #define DOMI_SIM_HAL_H

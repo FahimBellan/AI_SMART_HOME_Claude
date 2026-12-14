@@ -420,7 +420,11 @@ void DomiPlatform::wifiService()
         s_wasConnected = false;
         domi_node_uplink_down(&node_); /* hub gone: fallback bindings now */
     }
-    if (WiFi.status() != WL_CONNECTED) {
+    static bool s_wifiWasUp = false;
+    const bool wifiUp = WiFi.status() == WL_CONNECTED;
+    if (s_wifiWasUp && !wifiUp) domi_node_error(&node_, DOMI_ERR_WIFI_LOST);
+    s_wifiWasUp = wifiUp;
+    if (!wifiUp) {
         if (s_client.connected()) s_client.stop();
         s_udpStarted = false;
         if (now - s_wifiRetry > 15000ul) {

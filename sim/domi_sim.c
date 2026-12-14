@@ -13,7 +13,7 @@
  *   status                                                - print node state
  *   factory-reset | reboot | quit
  *
- * Usage examples (see docs/10_Simulator.md):
+ * Usage examples (see docs/12_Simulator.md):
  *   domi-sim --type relay --outputs 8 --tcp 127.0.0.1:47801 --nvm /tmp/relay.nvm
  *   domi-sim --type key --inputs 4 --discover
  */

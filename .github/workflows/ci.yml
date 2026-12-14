@@ -1,0 +1,51 @@
+# Continuous integration: hub build + all tests, and a compile of every
+# firmware target with arduino-cli (AVR, ESP32, RP2040).
+name: CI
+on:
+  push:
+  pull_request:
+
+jobs:
+  hub:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dependencies
+        run: sudo apt-get update && sudo apt-get install -y cmake build-essential libssl-dev python3
+      - name: Build and test
+        run: python3 tools/domi.py hub test
+      - name: Build and test with sanitizers
+        run: python3 tools/domi.py --build-dir build-asan hub test --sanitize
+
+  firmware:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { product: relay, board: mega,   extra: "" }
+          - { product: relay, board: mega,   extra: "--uplink-port 1 --baud 9600" }
+          - { product: key,   board: nano,   extra: "" }
+          - { product: key,   board: nano,   extra: "--pulldown-11 --baud 9600" }
+          - { product: sense, board: nano,   extra: "--dht22" }
+          - { product: relay, board: esp32,  extra: "--wifi ssid pass --version 1.0.0" }
+          - { product: key,   board: esp32,  extra: "" }
+          - { product: sense, board: esp32,  extra: "--dht22 --wifi ssid pass" }
+          - { product: relay, board: pico,   extra: "" }
+          - { product: key,   board: pico_w, extra: "--wifi ssid pass --version 1.0.0" }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install arduino-cli
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/arduino/arduino-cli/master/install.sh | BINDIR=$HOME/.local/bin sh
+          echo "$HOME/.local/bin" >> $GITHUB_PATH
+      - name: Install core
+        run: |
+          case "${{ matrix.board }}" in
+            nano|uno|mega) core=arduino:avr ;;
+            esp32) core=esp32:esp32 ;;
+            pico|pico_w) core=rp2040:rp2040 ;;
+          esac
+          python3 tools/domi.py fw setup --cores $core
+      - name: Build
+        run: python3 tools/domi.py fw build ${{ matrix.product }} --board ${{ matrix.board }} ${{ matrix.extra }}

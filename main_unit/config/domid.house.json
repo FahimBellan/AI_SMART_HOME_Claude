@@ -7,7 +7,7 @@
   "http": { "bind": "0.0.0.0", "port": 8080, "require_auth": true },
   "bus": {
     "serial": [
-      { "path": "/dev/ttyUSB0", "baud": 115200 }
+      { "path": "/dev/ttyACM0", "baud": 115200 }
     ],
     "wifi_enabled": true,
     "tcp_port": 47801,

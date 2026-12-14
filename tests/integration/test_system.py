@@ -258,6 +258,13 @@ def t_scene(c: Ctx):
     c.hub.post(f"/scenes/{s['id']}/run")
     wait_for(lambda: c.relay.output(5) and c.relay.output(6), what="scene outputs on")
     c.scene_id = s["id"]
+    # a button event can run a scene through an automation
+    off = c.hub.post("/scenes", {"name": "All off", "actions": [
+        {"device": c.rid, "port": 5, "state": "off"}, {"device": c.rid, "port": 6, "state": "off"}]})
+    c.hub.post("/automations", {"name": "door long press", "trigger": {"type": "input", "device": c.kid, "input": 3, "event": "long_press"},
+                                "actions": [{"type": "scene", "scene": off["id"]}]})
+    c.key.send("hold 3 1200")
+    wait_for(lambda: c.relay.output(5) is False and c.relay.output(6) is False, timeout=5, what="input automation runs scene")
 
 
 def t_automation(c: Ctx):

@@ -314,8 +314,11 @@ static bool httpGet(const std::string &url, std::string &body, std::string &err)
 void FirmwareManager::checkOnline()
 {
     if (url_.empty()) return;
+    if (checking_.exchange(true)) return; /* one check at a time */
+    if (check_thread_.joinable()) check_thread_.join();
     const std::string url = url_;
-    std::thread([this, url] {
+    check_thread_ = std::thread([this, url] {
+        struct ClearFlag { std::atomic<bool> &f; ~ClearFlag() { f = false; } } clear_flag{checking_};
         std::string body, err;
         if (!httpGet(url, body, err)) {
             LOGW("fw", "update check failed: %s", err.c_str());
@@ -355,7 +358,12 @@ void FirmwareManager::checkOnline()
             if (added) hub_.publish("firmware_available", {{"new_images", added}});
             LOGI("fw", "update check done, %d new image(s)", added);
         });
-    }).detach();
+    });
+}
+
+FirmwareManager::~FirmwareManager()
+{
+    if (check_thread_.joinable()) check_thread_.join();
 }
 
 } // namespace domi

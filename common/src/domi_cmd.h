@@ -76,7 +76,7 @@ typedef enum {
     DOMI_EV_RELEASE    = 2,
     DOMI_EV_CLICK      = 3, /**< short press + release                      */
     DOMI_EV_LONG_PRESS = 4, /**< held for long_press_ms                      */
-    DOMI_EV_DOUBLE     = 5  /**< two clicks within double_click_ms           */
+    DOMI_EV_DOUBLE     = 5  /**< reserved: not generated (would delay every click) */
 } domi_input_event_t;
 
 /** SENSOR_REPORT kinds */

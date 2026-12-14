@@ -4,6 +4,7 @@
  *        sensor / time / input / output / offline triggers, conditions and
  *        action sequences with delays. Schema: docs/05_Automations.md.
  */
+#include "domi_errors.h"
 #include "hub.hpp"
 #include "log.hpp"
 
@@ -197,7 +198,7 @@ void Hub::runActions(int automation_id, const json &actions, size_t index)
         if (t == "set") {
             setOutput(static_cast<uint16_t>(x.value("device", 0)), x.value("port", 0), x.value("state", "on"), src,
                       [this, automation_id](bool ok, const json &r) {
-                          if (!ok) faults_.add(0, 0x86 /* HUB_AUTOMATION */, "automation " + std::to_string(automation_id) + ": " + r.value("error", "failed"));
+                          if (!ok) faults_.add(0, DOMI_ERR_HUB_AUTOMATION, "automation " + std::to_string(automation_id) + ": " + r.value("error", "failed"));
                       });
         } else if (t == "pulse") {
             pulseOutput(static_cast<uint16_t>(x.value("device", 0)), x.value("port", 0), x.value("ms", 1000), src, nullptr);
