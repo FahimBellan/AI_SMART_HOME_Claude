@@ -64,8 +64,14 @@ void Hub::start()
     bus_.onFrame([this](const LinkPtr &l, const domi_frame_t &f) { onFrame(l, f); });
     bus_.onLink([this](const LinkPtr &l, bool up) {
         publish("link", {{"link", l->name()}, {"up", up}});
-        if (!up && dynamic_cast<SerialLink *>(l.get())) {
+        if (up) return;
+        if (dynamic_cast<SerialLink *>(l.get())) {
             faults_.add(0, DOMI_ERR_HUB_BUS_ERROR, "serial link " + l->name() + " lost");
+        }
+        /* Everything reached through this link is unreachable now (a Wi-Fi
+         * device closing its TCP connection, a USB adapter unplugged). */
+        for (auto &kv : devices_) {
+            if (kv.second.link == l->name()) markOffline(kv.second, kv.second.name + " disconnected (" + l->name() + ")");
         }
     });
     loop_.every(std::chrono::seconds(5), [this] { checkOffline(); });
@@ -532,6 +538,15 @@ void Hub::onErrorEvent(Device &d, const domi_frame_t &f)
     faults_.add(d.id, f.data[0], "reported by " + d.name, ts > 0 ? ts : 0);
 }
 
+void Hub::markOffline(Device &d, const std::string &why)
+{
+    if (!d.online) return;
+    d.online = false;
+    faults_.add(d.id, DOMI_ERR_HUB_DEVICE_OFFLINE, why);
+    publish("device", {{"id", d.id}, {"online", false}});
+    evalAutomations("device_offline", {{"device", d.id}});
+}
+
 void Hub::checkOffline()
 {
     const uint64_t now = EventLoop::nowMs();
@@ -539,10 +554,7 @@ void Hub::checkOffline()
         Device &d = kv.second;
         if (d.driver != Driver::DomiBus || !d.online) continue;
         if (now - d.last_seen_mono > static_cast<uint64_t>(cfg_.offline_after_s) * 1000u) {
-            d.online = false;
-            faults_.add(d.id, DOMI_ERR_HUB_DEVICE_OFFLINE, d.name + " stopped responding");
-            publish("device", {{"id", d.id}, {"online", false}});
-            evalAutomations("device_offline", {{"device", d.id}});
+            markOffline(d, d.name + " stopped responding");
         }
     }
     /* forget stale pairing requests (device unplugged before adoption) */
@@ -582,6 +594,13 @@ void Hub::syncDevice(Device &d)
         };
     };
     if (d.type == DOMI_DEV_RELAY && !d.outputs.empty()) {
+        /* The device is the source of truth for its relays (it may have rebooted,
+         * applied its defaults or run fallback bindings while the hub was away). */
+        Bytes all(8, 0xFF);
+        request(id, DOMI_CMD_GET_ALL_IO, all, [this, id](uint8_t st, const Bytes &r) {
+            if (st == DOMI_ST_OK && r.size() >= 8) onOutputsChanged(id, domi_get_u64(r.data()), ~0ull, "device:sync");
+            else if (Device *x = device(id)) x->needs_sync = true;
+        });
         uint64_t defaults = 0;
         uint8_t il[1 + 16];
         uint8_t ao[1 + 40];
@@ -616,7 +635,7 @@ void Hub::syncDevice(Device &d)
         int slot = 0;
         for (const auto &kv : bindings_) {
             const Binding &b = kv.second;
-            if (!b.enabled || b.dst_device != id || b.action == "pulse" || slot >= DOMI_MAX_FALLBACK) continue;
+            if (!b.enabled || b.dst_device != id || b.action == "pulse" || slot >= static_cast<int>(DOMI_MAX_FALLBACK)) continue;
             const Device *src = device(b.src_device);
             if (!src || src->driver != Driver::DomiBus) continue;
             if (b.src_device != id && src->link != d.link) continue;

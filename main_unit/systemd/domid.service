@@ -1,0 +1,41 @@
+# Domi Hub daemon - installed by "tools/domi.py hub install" (docs/09_Install_and_Test.md)
+[Unit]
+Description=Domi Hub smart home controller
+Documentation=file:///usr/share/doc/domi/README.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=notify
+User=domi
+Group=domi
+SupplementaryGroups=dialout gpio
+ExecStart=/usr/bin/domid -c /etc/domi/domid.json
+Restart=always
+RestartSec=2
+# domid pings systemd every few seconds; if the event loop hangs it is restarted.
+WatchdogSec=30
+NotifyAccess=main
+TimeoutStartSec=30
+StateDirectory=domi
+LogsDirectory=domi
+ConfigurationDirectory=domi
+# hardening
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+ReadWritePaths=/var/lib/domi /var/log/domi
+DeviceAllow=char-ttyS rw
+DeviceAllow=char-ttyUSB rw
+DeviceAllow=char-ttyACM rw
+DeviceAllow=char-ttyAMA rw
+DeviceAllow=char-gpiochip rw
+LimitNOFILE=4096
+
+[Install]
+WantedBy=multi-user.target

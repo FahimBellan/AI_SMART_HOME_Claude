@@ -102,7 +102,7 @@ nlohmann::json FirmwareManager::jobsJson() const
     for (const auto &kv : jobs_) {
         const Job &j = kv.second;
         a.push_back({{"device", j.device}, {"version", versionString(j.image.version)}, {"state", j.state},
-                     {"error", j.error}, {"progress", j.image.size ? (100.0 * j.offset / j.image.size) : 0.0},
+                     {"message", j.error}, {"progress", j.image.size ? (100.0 * j.offset / j.image.size) : 0.0},
                      {"started_ms", j.started_ms}, {"finished_ms", j.finished_ms}});
     }
     return a;
@@ -182,7 +182,7 @@ void FirmwareManager::cancel(uint16_t device)
 
 void FirmwareManager::publishProgress(const Job &j)
 {
-    hub_.publish("firmware_job", {{"device", j.device}, {"state", j.state}, {"error", j.error},
+    hub_.publish("firmware_job", {{"device", j.device}, {"state", j.state}, {"message", j.error},
                                   {"progress", j.image.size ? (100.0 * j.offset / j.image.size) : 0.0}});
 }
 

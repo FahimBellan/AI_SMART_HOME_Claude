@@ -141,6 +141,7 @@ private:
     void applyInfo(Device &d, const uint8_t *info, size_t len);
     void touch(Device &d, const LinkPtr &link);
     void checkOffline();
+    void markOffline(Device &d, const std::string &why);
     void syncDevice(Device &d);
     void mirrorLeds(uint16_t dev, int port, bool state);
     uint16_t allocateId() const;

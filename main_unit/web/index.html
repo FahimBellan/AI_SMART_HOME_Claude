@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14181f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Domi Home</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 15 16 5l12 10v12H4z' fill='%23f5b942'/%3E%3C/svg%3E">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">⌂</span> Domi Home</div>
+  <nav id="tabs">
+    <button data-tab="home" class="active">Home</button>
+    <button data-tab="devices">Devices <span id="pending-badge" class="badge hidden"></span></button>
+    <button data-tab="buttons">Buttons</button>
+    <button data-tab="scenes">Scenes</button>
+    <button data-tab="automations">Automations</button>
+    <button data-tab="firmware">Firmware</button>
+    <button data-tab="system">System <span id="fault-badge" class="badge hidden"></span></button>
+  </nav>
+  <div id="conn" class="conn" title="Connection to the hub">●</div>
+</header>
+
+<main>
+  <section id="tab-home" class="tab active">
+    <div id="scene-bar" class="scene-bar"></div>
+    <div id="rooms"></div>
+  </section>
+
+  <section id="tab-devices" class="tab">
+    <div id="pending"></div>
+    <div class="toolbar"><h2>Devices</h2></div>
+    <table class="list" id="device-table">
+      <thead><tr><th>ID</th><th>Name</th><th>Type</th><th>Room</th><th>Part</th><th>Firmware</th><th>Status</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <section id="tab-buttons" class="tab">
+    <div class="toolbar"><h2>Buttons → lights</h2><button class="primary" id="add-binding">Add binding</button></div>
+    <p class="hint">A binding connects a button event to a relay output. Bindings between a button and a relay on the same bus line
+      also keep working on the devices themselves if the hub is down.</p>
+    <table class="list" id="binding-table">
+      <thead><tr><th>Button</th><th>Event</th><th>Output</th><th>Action</th><th>LED</th><th>On</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <section id="tab-scenes" class="tab">
+    <div class="toolbar"><h2>Scenes</h2><button class="primary" id="add-scene">Add scene</button></div>
+    <div id="scene-list" class="cards"></div>
+  </section>
+
+  <section id="tab-automations" class="tab">
+    <div class="toolbar"><h2>Automations</h2><button class="primary" id="add-automation">Add automation</button></div>
+    <p class="hint">Automations run on the hub: on sensor values, times of day, button presses, output changes or offline devices.</p>
+    <div id="automation-list" class="cards"></div>
+  </section>
+
+  <section id="tab-firmware" class="tab">
+    <div class="toolbar"><h2>Firmware</h2>
+      <span>
+        <button id="fw-check">Check online</button>
+        <label class="button primary">Upload .dfw<input type="file" id="fw-upload" accept=".dfw" hidden></label>
+      </span>
+    </div>
+    <h3>Device versions</h3>
+    <table class="list" id="fw-devices"><thead><tr><th>Device</th><th>Type</th><th>Part</th><th>Running</th><th>Available</th><th>Update</th></tr></thead><tbody></tbody></table>
+    <h3>Images on the hub</h3>
+    <table class="list" id="fw-images"><thead><tr><th>File</th><th>Type</th><th>Part</th><th>Version</th><th>Size</th><th>Built</th></tr></thead><tbody></tbody></table>
+    <p class="hint">Arduino Nano/Mega boards have no over-the-bus update: flash them over USB with <code>tools/domi.py fw flash</code>.</p>
+  </section>
+
+  <section id="tab-system" class="tab">
+    <div class="grid2">
+      <div class="panel"><h3>Hub</h3><dl id="sys-info"></dl></div>
+      <div class="panel"><h3>Rooms</h3><ul id="room-list" class="plain"></ul>
+        <form id="room-form" class="inline"><input name="name" placeholder="Room name" required><input name="floor" type="number" placeholder="Floor" value="0"><button class="primary">Add</button></form>
+      </div>
+    </div>
+    <div class="toolbar"><h3>Faults</h3><span><label><input type="checkbox" id="fault-all"> show acknowledged</label> <button id="ack-all">Acknowledge all</button></span></div>
+    <table class="list" id="fault-table"><thead><tr><th>Time</th><th>Severity</th><th>Device</th><th>Fault</th><th>Count</th><th></th></tr></thead><tbody></tbody></table>
+    <div class="toolbar"><h3>Log</h3><span>
+      <select id="log-level"><option>debug</option><option selected>info</option><option>warn</option><option>error</option></select>
+      <button id="log-refresh">Refresh</button></span></div>
+    <pre id="log" class="log"></pre>
+    <div class="toolbar"><h3>This tablet</h3><button id="logout">Forget API token</button></div>
+  </section>
+</main>
+
+<dialog id="dlg"><form method="dialog" id="dlg-form"><h3 id="dlg-title"></h3><div id="dlg-body"></div>
+  <div class="dlg-actions"><button value="cancel" formnovalidate>Cancel</button><button value="ok" class="primary" id="dlg-ok">Save</button></div></form></dialog>
+
+<dialog id="login"><form method="dialog" id="login-form"><h3>Connect to the Domi Hub</h3>
+  <p>Enter the API token. On the hub run <code>sudo domid -c /etc/domi/domid.json --print-token</code>.</p>
+  <input id="login-token" autocomplete="off" placeholder="API token" required>
+  <div class="dlg-actions"><button class="primary">Connect</button></div></form></dialog>
+
+<div id="toast" class="toast hidden"></div>
+<script src="app.js"></script>
+</body>
+</html>

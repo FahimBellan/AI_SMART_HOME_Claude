@@ -293,6 +293,13 @@ void domi_node_error(domi_node_t *n, uint8_t code);
  */
 void domi_node_uplink_up(domi_node_t *n);
 
+/**
+ * Tell the core that the uplink was lost (e.g. Wi-Fi TCP connection closed).
+ * A ready device treats the hub as lost immediately instead of waiting for
+ * the heartbeat timeout, so fallback bindings work at once.
+ */
+void domi_node_uplink_down(domi_node_t *n);
+
 /** Factory reset: clears pairing and configuration (keeps serial + error log). */
 void domi_node_factory_reset(domi_node_t *n);
 

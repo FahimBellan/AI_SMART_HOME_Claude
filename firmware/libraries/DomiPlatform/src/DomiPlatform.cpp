@@ -415,6 +415,11 @@ void DomiPlatform::wifiService()
 {
 #if DOMI_HAS_WIFI
     const uint32_t now = millis();
+    static bool s_wasConnected = false;
+    if (s_wasConnected && !s_client.connected()) {
+        s_wasConnected = false;
+        domi_node_uplink_down(&node_); /* hub gone: fallback bindings now */
+    }
     if (WiFi.status() != WL_CONNECTED) {
         if (s_client.connected()) s_client.stop();
         s_udpStarted = false;
@@ -443,6 +448,7 @@ void DomiPlatform::wifiService()
         if (s_client.connect(hub, (uint16_t)port)) {
             s_client.setNoDelay(true);
             domi_parser_init(&parsers_[0]);
+            s_wasConnected = true;
             domi_node_uplink_up(&node_);
         }
     }

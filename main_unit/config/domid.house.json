@@ -1,0 +1,20 @@
+{
+  "hub_id": 1,
+  "data_dir": "/var/lib/domi",
+  "web_root": "/usr/share/domi/www",
+  "log_file": "/var/log/domi/domid.log",
+  "log_level": "info",
+  "http": { "bind": "0.0.0.0", "port": 8080, "require_auth": true },
+  "bus": {
+    "serial": [
+      { "path": "/dev/ttyUSB0", "baud": 115200 }
+    ],
+    "wifi_enabled": true,
+    "tcp_port": 47801,
+    "discovery_port": 47800,
+    "auto_adopt": false,
+    "offline_after_s": 100
+  },
+  "local_gpio": { "chip": "/dev/gpiochip0", "outputs": [], "inputs": [] },
+  "timezone": "Asia/Jerusalem"
+}

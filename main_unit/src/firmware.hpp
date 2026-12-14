@@ -71,7 +71,7 @@ private:
         FirmwareImage image;
         std::vector<uint8_t> data;
         std::string state;   /**< starting, transferring, finishing, rebooting, done, failed, cancelled */
-        std::string error;
+        std::string error;   /**< result message: failure reason, or "now running x.y.z" */
         uint32_t offset = 0;
         int64_t started_ms = 0;
         int64_t finished_ms = 0;

@@ -94,6 +94,9 @@ void ApiServer::routes()
     auto &s = *srv_;
     s.set_payload_max_length(8 * 1024 * 1024); /* firmware uploads */
     s.set_read_timeout(30, 0);
+    /* Each open event stream (tablet, phone, CLI "events") holds one worker
+     * thread, so the pool is sized for several dashboards plus API calls. */
+    s.new_task_queue = [] { return new httplib::ThreadPool(32); };
 
     /* ---- security headers + authentication ---- */
     s.set_pre_routing_handler([this](const Request &req, Response &res) {

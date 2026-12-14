@@ -809,6 +809,13 @@ void domi_node_factory_reset(domi_node_t *n)
     enter_pairing(n);
 }
 
+void domi_node_uplink_down(domi_node_t *n)
+{
+    if (is_paired(n) && n->state == DOMI_STATE_READY) {
+        enter_waking(n, true); /* hub lost now: fallback bindings take over */
+    }
+}
+
 void domi_node_uplink_up(domi_node_t *n)
 {
     if (is_paired(n) && n->state != DOMI_STATE_FW_UPDATE) {
