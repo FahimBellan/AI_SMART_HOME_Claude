@@ -1,0 +1,11 @@
+build/
+build-*/
+*.o
+*.elf
+*.hex
+*.bin
+*.dfw
+__pycache__/
+*.pyc
+.vscode/
+/sim-data/
